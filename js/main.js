@@ -49,7 +49,8 @@ const subtitleLocales = {
 	Chinese: 'zh-Hans',
 	TraditionalChinese: 'zh-Hant',
 	Japanese: 'ja',
-	Korean: 'ko'
+	Korean: 'ko',
+	Thai: 'th'
 };
 let isVoicelinePlaying = false;
 
@@ -81,7 +82,8 @@ const AUDIO_DETAIL = [
             Korean: [
                 "너무 따뜻해",
                 "물에서 나온 후 뜨거운 음료는 정말 특별합니다."
-            ]
+            ],
+            Thai: ["ฮ่า... อุ่นจังเลย...","พอขึ้นจากน้ำแล้วได้ซดอะไรอุ่น ๆ สักถ้วย... อร่อยเป็นพิเศษเลยค่ะ"]
         }
     },
     {
@@ -105,7 +107,8 @@ const AUDIO_DETAIL = [
             Korean: [
                 "네 취향이 맞나요?",
                 "맛이 너무 강하지 않나요?"
-            ]
+            ],
+            Thai: ["อ๊ะ... ถูกปากคุณครูไหมคะ?","รสไม่จัดไป หรือจืดไปใช่ไหมคะ...?"]
         }
     },
     {
@@ -129,7 +132,8 @@ const AUDIO_DETAIL = [
             Korean: [
                 "신께 감사해요 비밀요소요?",
                 "특별한 게 없어요 인터넷에서 봤던 레시피를 따랐어요"
-            ]
+            ],
+            Thai: ["ดีจังเลยค่ะ... เอ๊ะ ส่วนผสมลับเหรอคะ?","ไม่ได้มีอะไรพิเศษเลยค่ะ... ฉันทำตามสูตรที่เห็นในเน็ต แช่หอยให้คายทราย... แล้วก็ช้อนฟองออก..."]
         }
     },
     {
@@ -153,7 +157,8 @@ const AUDIO_DETAIL = [
             Korean: [
                 "아, 하지만...",
                 "술을 마시는 사람을 생각하면서 평소보다 좀 더 조심스럽게 만들었어요"
-            ]
+            ],
+            Thai: ["อ๊ะ แต่... นั่นสินะคะ","ฉันนึกถึงคนที่จะได้ดื่ม ก็เลยตั้งใจทำให้พิถีพิถันกว่าปกตินิดหน่อย—"]
         }
     },
     {
@@ -172,7 +177,8 @@ const AUDIO_DETAIL = [
             ],
             Korean: [
                 "농담이야!"
-            ]
+            ],
+            Thai: ["อ๊ะ... ล้อเล่นน่ะค่ะ!"]
         }
     },
     {
@@ -196,7 +202,8 @@ const AUDIO_DETAIL = [
             Korean: [
                 "매일 아침 내가 만든 미소 수프를 마시고 싶니?",
                 "선생님, 그게 무슨 뜻이야?"
-            ]
+            ],
+            Thai: ["เอ๊ะ? คุณครูอยากกินซุปมิโสะที่ฉันทำทุกเช้า... เหรอคะ?","คะ คุณครู... แบบนั้นหมายความว่า..."]
         }
     },
     {
@@ -220,7 +227,8 @@ const AUDIO_DETAIL = [
             Korean: [
                 "아, 아니, 난 문제나 그런게 아니야",
                 "네, 그게 자네의 뜻이라면, 상사님, 전혀 상관없어"
-            ]
+            ],
+            Thai: ["อ๊ะ เปล่าค่ะ... ฉะ ฉันไม่ได้ลำบากใจอะไรหรอกค่ะ...","...ค่ะ ถ้าคุณครูต้องการแบบนั้น... ฉันก็ยินดีค่ะ"]
         }
     }
 ];
@@ -345,7 +353,7 @@ function playVoiceline() {
 			track.play().catch(finish);
 
 			if (dialogBox) {
-				textbox.textContent = dialog[window.selectedLanguage][index];
+				textbox.textContent = getSubtitleText(dialog, window.selectedLanguage, index);
 				textbox.style.opacity = 1;
 			}
 		},
@@ -523,6 +531,16 @@ function setMouse(event) {
 	return { x: ax - canvas.width * positionX, y: ay - canvas.height * positionY };
 }
 
+function getSubtitleText(dialog, language, index) {
+	let text = dialog?.[language]?.[index];
+	if (text == null && language === 'Thai') {
+		language = 'English';
+		text = dialog?.[language]?.[index];
+	}
+	textbox.lang = subtitleLocales[language];
+	return text ?? "";
+}
+
 function updateSubtitleLanguage() {
 	let language = subtitleLanguagePreference;
 	if (language === 'auto') {
@@ -536,6 +554,8 @@ function updateSubtitleLanguage() {
 			language = 'Japanese';
 		} else if (primary === 'ko' || primary === 'korean' || primary === 'koreana') {
 			language = 'Korean';
+		} else if (primary === 'th' || primary === 'thai') {
+			language = 'Thai';
 		} else {
 			language = 'English';
 		}
@@ -545,7 +565,7 @@ function updateSubtitleLanguage() {
 	window.selectedLanguage = language;
 	textbox.lang = subtitleLocales[language];
 	const clip = currentTracks.at(-1);
-	if (dialogBox && clip) textbox.textContent = clip.dialog[language][clip.index];
+	if (dialogBox && clip) textbox.textContent = getSubtitleText(clip.dialog, language, clip.index);
 }
 
 function init() {

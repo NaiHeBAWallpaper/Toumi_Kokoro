@@ -12,8 +12,8 @@ let spineData;
 // Timing and mix values from the game lobby SpineClip.
 const idleAnimation = {
 	track: 5,
-	minDelay: 90,
-	maxDelay: 120,
+	minDelay: 45,
+	maxDelay: 50,
 	mixIn: 0,
 	mixOut: 0,
 	blocksInteraction: true

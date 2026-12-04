@@ -1,3 +1,5 @@
+![Toumi Kokoro wallpaper preview](assets/loading.jpg)
+
 # Toumi Kokoro
 
 A Blue Archive web wallpaper for Wallpaper Engine.
